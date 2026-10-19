@@ -1,48 +1,214 @@
-dwm - dynamic window manager
-============================
-dwm is an extremely fast, small, and dynamic window manager for X.
+# Customized dwm - Dynamic Window Manager
 
+An optimized, feature-rich build of **dwm** (suckless dynamic window manager) configured with a Catppuccin Mocha inspired color palette, Japanese Kanji workspace numbers, system tray integration, fullscreen toggling, and comprehensive autostart integration.
 
-Requirements
-------------
-In order to build dwm you need the Xlib header files.
+---
 
+## Features & Highlights
 
-Installation
-------------
-Edit config.mk to match your local setup (dwm is installed into
-the /usr/local namespace by default).
+- **Visual Style:** Catppuccin Mocha solid background scheme (`#1e1e2e`) with `#89b4fa` accent.
+- **Tag Names:** Japanese Kanji numerals (`一`, `二`, `三`, `四`, `五`, `六`, `七`, `八`, `九`).
+- **Default Terminal:** [Alacritty](https://alacritty.org/).
+- **Default Browser:** Zen Browser (`zen-browser`).
+- **System Tray:** Integrated via the `systray` patch for network, audio, and Bluetooth management.
+- **Autostart Routine:** Managed via `autostart.sh` supporting battery monitor, notification daemon (`dunst`), keyboard layout (`BR-ABNT2`), compositor (`picom`), wallpaper manager (`feh`), clipboard history (`clipmenu`), and session manager (`lxsession`).
+- **Keybindings:** Added shortcuts for notification history/DND, locking screen (`slock`), screenshots (`scrot`), clipboard menu, and fullscreen toggle.
 
-Afterwards enter the following command to build and install dwm (if
-necessary as root):
+---
 
-    make clean install
+## Dependencies & Package Installation
 
+To compile dwm and run all configured scripts and status bar utilities, install the build tools and runtime applications for your distribution below.
 
-Running dwm
------------
-Add the following line to your .xinitrc to start dwm using startx:
+### 1. Arch Linux
 
-    exec dwm
+```bash
+# Build dependencies & X11 libraries
+sudo pacman -S --needed base-devel libx11 libxft libxinerama fontconfig
 
-In order to connect dwm to a specific display, make sure that
-the DISPLAY environment variable is set correctly, e.g.:
+# Fonts (Fira Code and Japanese/CJK character support)
+sudo pacman -S --needed ttf-fira-code noto-fonts-cjk
 
-    DISPLAY=foo.bar:1 exec dwm
+# Core applications & utilities
+sudo pacman -S --needed \
+    alacritty \
+    dmenu \
+    slock \
+    scrot \
+    picom \
+    feh \
+    dunst \
+    libnotify \
+    clipmenu \
+    network-manager-applet \
+    pasystray \
+    blueman \
+    lxsession \
+    gnupg \
+    xorg-setxkbmap \
+    xorg-xrdb \
+    xorg-xrandr \
+    xorg-xsetroot
+```
 
-(This will start dwm on display :1 of the host foo.bar.)
+*(Note: Install `zen-browser` via AUR using `yay -S zen-browser-bin` or `paru -S zen-browser-bin`)*
 
-In order to display status info in the bar, you can do something
-like this in your .xinitrc:
+---
 
-    while xsetroot -name "`date` `uptime | sed 's/.*,//'`"
-    do
-    	sleep 1
-    done &
-    exec dwm
+### 2. Debian / Ubuntu / Pop!_OS
 
+```bash
+# Build dependencies & X11 development headers
+sudo apt update
+sudo apt install -y build-essential libx11-dev libxft-dev libxinerama-dev libfontconfig1-dev
 
-Configuration
--------------
-The configuration of dwm is done by creating a custom config.h
-and (re)compiling the source code.
+# Fonts
+sudo apt install -y fonts-firacode fonts-noto-cjk
+
+# Core applications & utilities
+sudo apt install -y \
+    alacritty \
+    suckless-tools \
+    scrot \
+    picom \
+    feh \
+    dunst \
+    libnotify-bin \
+    clipmenu \
+    network-manager-gnome \
+    pasystray \
+    blueman \
+    lxsession \
+    gnupg \
+    x11-xkb-utils \
+    x11-xserver-utils
+```
+
+---
+
+### 3. Fedora
+
+```bash
+# Build dependencies & X11 header files
+sudo dnf install -y gcc make libX11-devel libXft-devel libXinerama-devel fontconfig-devel
+
+# Fonts
+sudo dnf install -y fira-code-fonts google-noto-cjk-fonts
+
+# Core applications & utilities
+sudo dnf install -y \
+    alacritty \
+    dmenu \
+    slock \
+    scrot \
+    picom \
+    feh \
+    dunst \
+    libnotify \
+    clipmenu \
+    network-manager-applet \
+    pasystray \
+    blueman \
+    lxsession \
+    gnupg2 \
+    xorg-x11-xkb-utils \
+    xorg-x11-server-utils
+```
+
+---
+
+### 4. Alpine Linux
+
+```bash
+# Enable community repository in /etc/apk/repositories if not already enabled
+sudo apk update
+
+# Build dependencies
+sudo apk add build-base libx11-dev libxft-dev libxinerama-dev fontconfig-dev
+
+# Fonts
+sudo apk add font-fira-code font-noto-cjk
+
+# Core applications & utilities
+sudo apk add \
+    alacritty \
+    dmenu \
+    slock \
+    scrot \
+    picom \
+    feh \
+    dunst \
+    libnotify \
+    clipmenu \
+    network-manager-applet \
+    pasystray \
+    blueman \
+    lxsession \
+    gnupg \
+    setxkbmap \
+    xrdb \
+    xrandr \
+    xsetroot
+```
+
+---
+
+## Keyboard Shortcuts Reference
+
+The keybindings use **`Mod4` (Super / Windows key)** as the primary modifier (`MODKEY`).
+
+| Keybinding | Action |
+| :--- | :--- |
+| `Mod + Return` | Open Terminal (`alacritty`) |
+| `Mod + p` | Run Launcher (`dmenu_run`) |
+| `Mod + Shift + b` | Launch Web Browser (`zen-browser`) |
+| `Mod + Shift + c` | Close Focused Window |
+| `Mod + Shift + q` | Quit dwm |
+| `Mod + b` | Toggle Status Bar Visibility |
+| `Mod + j` / `Mod + k` | Focus Next / Previous Window in Stack |
+| `Mod + h` / `Mod + l` | Decrease / Increase Master Area Size |
+| `Mod + Shift + Return` | Zoom / Promote Window to Master Area |
+| `Mod + t` | Switch to Tiled Layout |
+| `Mod + f` | Switch to Floating Layout |
+| `Mod + m` | Switch to Monocle Layout |
+| `Mod + Shift + f` | Toggle Fullscreen on Active Window |
+| `Mod + Shift + Space` | Toggle Floating State on Active Window |
+| `Mod + 1..9` | View Tag (`一` through `九`) |
+| `Mod + Shift + 1..9` | Move Focused Window to Tag |
+| `Mod + Shift + l` | Lock Screen (`slock`) |
+| `Ctrl + Print` | Take Screenshot (`scrot` saved to `~/Pictures/`) |
+| `Mod + c` | Open Clipboard History (`clipmenu`) |
+| `Mod + n` | Open Notification History (`dunstctl history-pop`) |
+| `Mod + Shift + n` | Toggle Notification Do-Not-Disturb Mode |
+| `Mod + x` | Close Notification Popup |
+
+---
+
+## Installation & Setup
+
+### 1. Apply Patches
+Run the patch script provided in this repository to fetch and apply the required patches:
+```bash
+chmod +x apply_patches.sh
+./apply_patches.sh
+```
+
+### 2. Compile and Install dwm
+```bash
+sudo make clean install
+```
+
+### 3. Autostart Setup
+Copy the included `autostart.sh` script to your `~/.dwm/` directory:
+```bash
+mkdir -p ~/.dwm
+cp autostart.sh ~/.dwm/autostart.sh
+chmod +x ~/.dwm/autostart.sh
+```
+
+### 4. Launching dwm
+Add the following line to your `~/.xinitrc` file:
+```bash
+exec dwm
+```
+Then start your X session using `startx` or select dwm in your display manager (GDM, LightDM, SDDM, Ly, etc.).
