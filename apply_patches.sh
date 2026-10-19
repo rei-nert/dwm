@@ -1,70 +1,45 @@
 #!/bin/sh
 
-==============================================================================
-
-dwm Patch Application Script
-
-==============================================================================
+# ==============================================================================
+# dwm Patch Application Script (Local Directory)
+# ==============================================================================
 
 set -e
 
 PATCH_DIR="patches"
-mkdir -p "$PATCH_DIR"
 
-echo "==> Fetching patches..."
+if [ ! -d "$PATCH_DIR" ]; then
+    echo "Error: Directory '$PATCH_DIR' not found!"
+    echo "Please create a '$PATCH_DIR' folder and place your patch files (.diff / .patch) inside it."
+    exit 1
+fi
 
-1. Autostart Patch
+echo "==> Searching for patch files in '$PATCH_DIR/'..."
 
-AUTOSTART_PATCH="dwm-autostart-20200610-f04ebab.diff"
-AUTOSTART_URL="https://dwm.suckless.org/patches/autostart/$AUTOSTART_PATCH"
+# Find all .diff and .patch files in the patches/ folder
+PATCHES=$(find "$PATCH_DIR" -maxdepth 1 \( -name "*.diff" -o -name "*.patch" \) | sort)
 
-2. Systray Patch
+if [ -z "$PATCHES" ]; then
+    echo "No .diff or .patch files found inside '$PATCH_DIR/'."
+    exit 0
+fi
 
-SYSTRAY_PATCH="dwm-systray-6.4.diff"
-SYSTRAY_URL="https://dwm.suckless.org/patches/systray/$SYSTRAY_PATCH"
+echo "==> Applying patches from '$PATCH_DIR/'..."
+echo "--------------------------------------------------"
 
-3. Toggle Fullscreen Patch
-
-FULLSCREEN_PATCH="dwm-togglefullscreen-6.2.diff"
-FULLSCREEN_URL="https://dwm.suckless.org/patches/togglefullscreen/$FULLSCREEN_PATCH"
-
-download_patch() {
-  url="$1"
-  file="$2"
-  if [ ! -f "$PATCH_DIR/$file" ]; then
-    echo "Downloading $file..."
-    curl -sL "$url" -o "$PATCH_DIR/$file" \vert{}\vert{} wget -q "$url" -O "$PATCH_DIR/$file"
-  else
-    echo "Patch $file already downloaded."
-  fi
-}
-
-download_patch "$AUTOSTART_URL" "$AUTOSTART_PATCH"
-download_patch "$SYSTRAY_URL" "$SYSTRAY_PATCH"
-download_patch "$FULLSCREEN_URL" "$FULLSCREEN_PATCH"
+for patch_file in $PATCHES; do
+    echo "Applying $patch_file..."
+    if patch -p1 --dry-run < "$patch_file" >/dev/null 2>&1; then
+        patch -p1 < "$patch_file"
+        echo "Successfully applied $patch_file"
+    else
+        echo "Warning: Dry-run failed for $patch_file. Attempting standard patch apply..."
+        patch -p1 < "$patch_file" || true
+    fi
+    echo "--------------------------------------------------"
+done
 
 echo ""
-echo "==> Applying patches..."
-
-apply_patch() {
-  patch_file="$1"
-  echo "Applying $patch_file..."
-  if patch -p1 --dry-run <"$PATCH_DIR/$patch_file" >/dev/null 2>&1; then
-    patch -p1 <"$PATCH_DIR/$patch_file"
-    echo "Successfully applied $patch_file"
-  else
-    echo "Warning: $patch_file could not be automatically applied cleanly."
-    echo "Attempting standard patch apply..."
-    patch -p1 <"$PATCH_DIR/$patch_file" || true
-  fi
-  echo "--------------------------------------------------"
-}
-
-apply_patch "$AUTOSTART_PATCH"
-apply_patch "$SYSTRAY_PATCH"
-apply_patch "$FULLSCREEN_PATCH"
-
-echo ""
-echo "==> Patch sequence finished!"
-echo "If any .rej files were created, resolve remaining conflicts manually before building."
+echo "==> Patching process finished!"
+echo "If any .rej files were generated, resolve remaining merge conflicts before building."
 echo "Build dwm using: sudo make clean install"
