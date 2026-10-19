@@ -1,6 +1,22 @@
+
 # Customized dwm - Dynamic Window Manager
 
-An optimized, feature-rich build of **dwm** (suckless dynamic window manager) configured with a Catppuccin Mocha inspired color palette, Japanese Kanji workspace numbers, system tray integration, fullscreen toggling, and comprehensive autostart integration.
+An optimized, feature-rich build of [dwm (dynamic window manager)](https://dwm.suckless.org/), configured with a Catppuccin Mocha inspired color palette, Japanese Kanji workspace numbers, system tray integration, fullscreen toggling, and comprehensive autostart integration.
+
+---
+
+## Patches Used
+
+This build incorporates the following official [suckless dwm patches](https://dwm.suckless.org/patches/):
+
+1. **[autostart](https://dwm.suckless.org/patches/autostart/)** (`dwm-autostart-20200610-f04ebab.diff`)
+   - Automatically executes `~/.dwm/autostart.sh` in the background when dwm initializes.
+
+2. **[systray](https://dwm.suckless.org/patches/systray/)** (`dwm-systray-6.4.diff`)
+   - Adds a system tray to the dwm status bar for managing system applets like `nm-applet`, `pasystray`, and `blueman-applet`.
+
+3. **[togglefullscreen](https://dwm.suckless.org/patches/togglefullscreen/)** (`dwm-togglefullscreen-6.2.diff`)
+   - Allows toggling the active window into true fullscreen mode using `MODKEY + Shift + f`.
 
 ---
 
@@ -11,8 +27,8 @@ An optimized, feature-rich build of **dwm** (suckless dynamic window manager) co
 - **Default Terminal:** [Alacritty](https://alacritty.org/).
 - **Default Browser:** Zen Browser (`zen-browser`).
 - **System Tray:** Integrated via the `systray` patch for network, audio, and Bluetooth management.
-- **Autostart Routine:** Managed via `autostart.sh` supporting battery monitor, notification daemon (`dunst`), keyboard layout (`BR-ABNT2`), compositor (`picom`), wallpaper manager (`feh`), clipboard history (`clipmenu`), and session manager (`lxsession`).
-- **Keybindings:** Added shortcuts for notification history/DND, locking screen (`slock`), screenshots (`scrot`), clipboard menu, and fullscreen toggle.
+- **Autostart Routine:** Managed via `~/.dwm/autostart.sh` supporting battery status, notification daemon (`dunst`), keyboard layout (`BR-ABNT2`), compositor (`picom`), wallpaper manager (`feh`), clipboard history (`clipmenu`), and session manager (`lxsession`).
+- **Keybindings:** Shortcuts for notification history/DND, locking screen (`slock`), screenshots (`scrot`), clipboard menu, and fullscreen toggle.
 
 ---
 
@@ -186,8 +202,8 @@ The keybindings use **`Mod4` (Super / Windows key)** as the primary modifier (`M
 
 ## Installation & Setup
 
-### 1. Apply Patches
-Run the patch script provided in this repository to fetch and apply the required patches:
+### 1. Apply Patches from `patches/`
+Place your `.diff` or `.patch` files into the `patches/` directory in the repository root, then run:
 ```bash
 chmod +x apply_patches.sh
 ./apply_patches.sh
