@@ -10,6 +10,9 @@ dunst &
 nm-applet &
 pasystray &
 blueman-applet &
+# --- Restore keyboard LED state ---
+~/git/dwm/restore-leds.sh
+
 while true; do
   # --- Battery Information ---
   if [ -d /sys/class/power_supply/BAT0 ]; then
@@ -42,6 +45,9 @@ while true; do
   else
     notif="󰂚"
   fi
+
+  # --- Save keyboard LED state ---
+  ~/git/dwm/save-leds.sh
 
   # --- Render Status Bar via xsetroot ---
   xsetroot -name " [ $notif ] | [ $bat ] | [ $datetime ] "
